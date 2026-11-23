@@ -13,9 +13,9 @@ import androidx.annotation.StringRes
  */
 data class Post(
     val postID: Int,
-    val username: Int,
+    val username: String,
     @DrawableRes val photo: Int,
-    val caption: Int,
-    val location: Int,
+    val caption: String,
+    val location: String,
     val timestamp: Long
 )

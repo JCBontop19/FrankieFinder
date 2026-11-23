@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">FrankieFinder</string>
+    <string name="app_title">Frankie Finder</string>
+    <string name="start_button">Start finding Frankie!</string>
+    <string name="no_posts">No Frankie sightings in this time range</string>
+    <string name="filter_day">Day</string>
+    <string name="filter_week">Week</string>
+    <string name="filter_month">Month</string>
+    <string name="camera_button">Spotted Frankie? Take a photo</string>
+    <string name="no_camera_app">No camera app found</string>
+
+    <!-- Empty post -->
+    <string name="user_unknown">Unknown</string>
+    <string name="caption_unavailable">Image unavailable</string>
+    <string name="location_none">No location set</string>
+
+    <!-- Locations -->
+    <!-- Academic -->
+    <string name="dooling">Dooling Hall</string>
+    <string name="gambet">Gambet Center</string>
+    <string name="wills">Wills Hall</string>
+    <string name="trexler">Trexler Library</string>
+    <string name="brisson">Brisson Hall</string>
+    <string name="campbell">Campbell Hall</string>
+    <string name="chappuis">Chappuis Hall</string>
+    <string name="hurd">Hurd Science Center</string>
+    <string name="labuda">Labuda Center for the Performing Arts</string>
+    <string name="crime_scene_house">Crime Scene Simulation House</string>
+
+    <!-- Residence -->
+    <string name="annecy">Annecy Hall</string>
+    <string name="aviat">Aviat Hall</string>
+    <string name="conmy">Conmy Hall</string>
+    <string name="dechantal">DeChantal Hall</string>
+    <string name="donahue">Donahue Hall</string>
+    <string name="finnegan">Finnegan House</string>
+    <string name="guerin">Guerin House</string>
+    <string name="harvey">Harvey House</string>
+    <string name="tocik">Tocik Hall</string>
+    <string name="heights">University Heights</string>
+
+    <!-- Student life & campus -->
+    <string name="duc">DeSales University Center (DUC)</string>
+    <string name="duc_food_court">DUC Food Court</string>
+    <string name="oconnor">O\'Connor Commons</string>
+    <string name="campus_store">DeSales Campus Store</string>
+    <string name="dorothy_day">Dorothy Day Student Union</string>
+    <string name="connelly_chapel">Connelly Chapel</string>
+    <string name="welcome_center">Welcome Center</string>
+    <string name="lawless">Lawless Center</string>
+    <string name="buckley">Buckley House</string>
+    <string name="dijon">Dijon House</string>
+    <string name="fromentin">Fromentin House</string>
+    <string name="tucker">Tucker House</string>
+    <string name="isenring">Isenring Center</string>
+    <string name="jacquier">Jacquier Center</string>
+    <string name="farm_house">University Farm House</string>
+    <string name="eoc">Emergency Operations Center</string>
+
+    <!-- Athletics & recreation -->
+    <string name="billera">Billera Hall</string>
+    <string name="baseball">Weiland Park Baseball Field</string>
+    <string name="softball">McGettigan Softball Field</string>
+    <string name="tennis">Tennis Courts</string>
+    <string name="track">Track Complex</string>
+    <string name="turf">Turf Fields</string>
+    <string name="soccer_stadium">Soccer Stadium</string>
+    <string name="soccer_practice">Soccer Practice Fields</string>
+    <string name="rugby">Rugby Field</string>
+    <string name="heights_volleyball">Heights Sand Volleyball Court</string>
+    <string name="heights_basketball">Heights Basketball Court</string>
+    <string name="heights_horseshoe">Heights Horseshoe Pit</string>
+    <string name="tocik_volleyball">Tocik Sand Volleyball Court</string>
+    <string name="tocik_basketball">Tocik Basketball Court</string>
+    <string name="tocik_horseshoe">Tocik Horseshoe Pit</string>
+    <string name="bocce">Bocce Court</string>
+    <string name="disc_golf">Disc Golf Course</string>
+
+</resources>

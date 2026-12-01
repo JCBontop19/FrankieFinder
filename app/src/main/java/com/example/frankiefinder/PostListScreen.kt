@@ -23,20 +23,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import androidx.compose.foundation.lazy.items
+import androidx.navigation.NavController
 
 /**
  * Displays the timeline: a scrolling list of every Frankie post.
- * Gets the posts from the shared FrankieViewModel.
- * Tapping a post calls onPostClick with that post's ID, which opens the detail screen.
+ * Tapping a post tells the ViewModel which post was picked, then navigates to the detail screen.
+ * @param navController (NavController) used to open the detail screen.
  * @param viewModel (FrankieViewModel) the app's shared ViewModel.
- * @param onPostClick ((Int) -> Unit) called with the tapped post's ID.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the timeline UI.
  */
 @Composable
 fun PostListScreen(
+    navController: NavController,
     viewModel: FrankieViewModel,
-    onPostClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val posts = viewModel.posts
@@ -49,7 +49,11 @@ fun PostListScreen(
         items(posts, key = { post -> post.postID }) { post ->
             PostRow(
                 post = post,
-                modifier = Modifier.clickable { onPostClick(post.postID) }
+                modifier = Modifier.clickable {
+                    // Pick the post first, then show the detail screen
+                    viewModel.loadPost(post.postID)
+                    navController.navigate("detail")
+                }
             )
         }
     }

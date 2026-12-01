@@ -10,38 +10,43 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 
 /**
- * Displays the full details of one Frankie post.
- * Loads the post with the given ID from the shared FrankieViewModel.
- * @param viewModel (FrankieViewModel) the app's shared ViewModel.
- * @param postID (Int) the ID of the post to show, read from the navigation route.
+ * Displays the full details of the post picked on the timeline,
+ *      with a Back button that returns to the previous screen.
+ * @param navController (NavController) used to go back.
+ * @param viewModel (FrankieViewModel) the app's shared ViewModel holding the picked post.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the post detail UI.
  */
 @Composable
 fun PostDetailScreen(
+    navController: NavController,
     viewModel: FrankieViewModel,
-    postID: Int,
     modifier: Modifier = Modifier
 ) {
-    // Load the post only when the ID changes, not on every redraw
-    LaunchedEffect(postID) {
-        viewModel.loadPost(postID)
-    }
+    Column(modifier = modifier.fillMaxSize()) {
+        Button(
+            onClick = { navController.popBackStack() },
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Text(text = stringResource(R.string.back_button))
+        }
 
-    PostDetailContent(post = viewModel.post, modifier = modifier)
+        PostDetailContent(post = viewModel.post, modifier = Modifier.weight(1f))
+    }
 }
 
 /**

@@ -76,4 +76,10 @@
     <string name="bocce">Bocce Court</string>
     <string name="disc_golf">Disc Golf Course</string>
 
+    <!-- Navigation -->
+    <string name="nav_timeline">Timeline</string>
+    <string name="nav_post">Post</string>
+    <string name="nav_profile">Profile</string>
+    <string name="post_screen_title">New Post</string>
+    <string name="profile_screen_title">Profile</string>
 </resources>

@@ -1,26 +1,25 @@
 package com.example.frankiefinder
 
+/** Milliseconds in one minute, hour, and day, used to build sample timestamps. */
+private const val MINUTE = 60 * 1000L
+private const val HOUR = 60 * MINUTE
+private const val DAY = 24 * HOUR
+
+/** Prefix for loading a drawable from inside the app as an image address (used by Coil). */
+private const val DRAWABLE_PREFIX = "android.resource://com.example.frankiefinder/drawable/"
+
+/**
+ * The post returned when a requested post doesn't exist.
+ * Text fields are blank; the screens show resource strings for ID -1 instead.
+ * The blank photo makes Coil fall back to its error image (missingphoto).
+ */
+val EMPTY_POST = Post(-1, "", "", "", "", 0L)
+
 /**
  * The data source for Frankie posts, currently hardcoded, accessed by only the ViewModels
  * Will eventually load data from the Frankie Server
  */
-class Database {
-    companion object {
-        /** Milliseconds in one minute, hour, and day, used to build sample timestamps. */
-        private const val MINUTE = 60 * 1000L
-        private const val HOUR = 60 * MINUTE
-        private const val DAY = 24 * HOUR
-
-        /** Prefix for loading a drawable from inside the app as an image address (used by Coil). */
-        private const val DRAWABLE_PREFIX = "android.resource://com.example.frankiefinder/drawable/"
-
-        /**
-         * The post returned when a requested post doesn't exist.
-         * Text fields are blank; the screens show resource strings for ID -1 instead.
-         * The blank photo makes Coil fall back to its error image (missingphoto).
-         */
-        val EMPTY_POST = Post(-1, "", "", "", "", 0L)
-    }
+object Database {
     /** The time the Database was created, in milliseconds. */
     private val now = System.currentTimeMillis()
 

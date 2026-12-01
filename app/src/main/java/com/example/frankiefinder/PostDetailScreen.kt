@@ -13,35 +13,36 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-
 
 /**
  * Displays the full details of one Frankie post.
- * Gets PostDetailViewModel, asks it to load the post with the given ID.
- * @param postID (Int) the ID of the post to show, passed in from the intent extra.
+ * Loads the post with the given ID from the shared FrankieViewModel.
+ * @param viewModel (FrankieViewModel) the app's shared ViewModel.
+ * @param postID (Int) the ID of the post to show, read from the navigation route.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the post detail UI.
  */
 @Composable
-fun PostDetailScreen(postID: Int, modifier: Modifier = Modifier) {
-    val postDetailViewModel: PostDetailViewModel = viewModel()
+fun PostDetailScreen(
+    viewModel: FrankieViewModel,
+    postID: Int,
+    modifier: Modifier = Modifier
+) {
+    // Load the post only when the ID changes, not on every redraw
+    LaunchedEffect(postID) {
+        viewModel.loadPost(postID)
+    }
 
-    // Ask the ViewModel to load the post with this ID
-    postDetailViewModel.loadPost(postID)
-
-    val post = postDetailViewModel.post
-
-    PostDetailContent(post = post, modifier = modifier)
+    PostDetailContent(post = viewModel.post, modifier = modifier)
 }
-
 
 /**
  * Displays a post's photo, username, location, time posted, and full caption.

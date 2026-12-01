@@ -1,6 +1,5 @@
 package com.example.frankiefinder
 
-import android.content.Intent
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,30 +16,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import androidx.compose.foundation.lazy.items
 
-
 /**
  * Displays the timeline: a scrolling list of every Frankie post.
- * Gets the posts from PostListViewModel. Tapping a post starts PostDetailActivity
- * with an explicit intent, passing only that post's ID.
+ * Gets the posts from the shared FrankieViewModel.
+ * Tapping a post calls onPostClick with that post's ID, which opens the detail screen.
+ * @param viewModel (FrankieViewModel) the app's shared ViewModel.
+ * @param onPostClick ((Int) -> Unit) called with the tapped post's ID.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the timeline UI.
  */
 @Composable
-fun PostListScreen(modifier: Modifier = Modifier) {
-    // An intent needs a context: the activity that is launching it
-    val context = LocalContext.current
-    val postListViewModel: PostListViewModel = viewModel()
-    val posts = postListViewModel.posts
+fun PostListScreen(
+    viewModel: FrankieViewModel,
+    onPostClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val posts = viewModel.posts
 
     LazyColumn(
         modifier = modifier,
@@ -50,12 +49,7 @@ fun PostListScreen(modifier: Modifier = Modifier) {
         items(posts, key = { post -> post.postID }) { post ->
             PostRow(
                 post = post,
-                modifier = Modifier.clickable {
-                    // EXPLICIT intent
-                    val intent = Intent(context, PostDetailActivity::class.java)
-                    intent.putExtra(PostDetailActivity.EXTRA_POST_ID, post.postID)
-                    context.startActivity(intent)
-                }
+                modifier = Modifier.clickable { onPostClick(post.postID) }
             )
         }
     }

@@ -13,8 +13,8 @@ class PostDetailViewModel : ViewModel() {
     /** The app's data source, only accessible by the ViewModels. */
     private val database = Database()
 
-    /** A post from the timeline as Post? to be displayed, null until loadPost runs. */
-    var post by mutableStateOf<Post?>(null)
+    /** A post from the timeline as Post to be displayed. */
+    var post by mutableStateOf<Post>(Database.EMPTY_POST)
         private set
 
     /**

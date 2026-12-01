@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.frankiefinder.ui.theme.FrankieFinderTheme
 
@@ -63,7 +64,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally)
     {
         Text(
-            text = "Frankie Finder",
+            text = stringResource(R.string.app_title),
             style = MaterialTheme.typography.headlineLarge
         )
         Spacer(Modifier.height(16.dp))
@@ -74,7 +75,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 context.startActivity(intent)
             }
         ){
-            Text(text = "Start finding Frankie!")
+            Text(text = stringResource(R.string.start_button))
         }
     }
 }

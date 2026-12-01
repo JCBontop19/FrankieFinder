@@ -2,7 +2,6 @@ package com.example.frankiefinder
 
 import android.content.Intent
 import android.text.format.DateUtils
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,10 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import androidx.compose.foundation.lazy.items
 
 
 /**
@@ -72,19 +73,27 @@ fun PostRow(post: Post, modifier: Modifier = Modifier) {
     // Turns the timestamp into text
     val timeAgo = DateUtils.getRelativeTimeSpanString(post.timestamp).toString()
 
+    // The empty post (ID -1) has blank text, so show the resource strings instead
+    val isEmptyPost = post.postID == -1
+    val username = if (isEmptyPost) stringResource(R.string.user_unknown) else post.username
+    val caption = if (isEmptyPost) stringResource(R.string.caption_unavailable) else post.caption
+    val location = if (isEmptyPost) stringResource(R.string.location_none) else post.location
+
     Card(modifier = modifier.fillMaxWidth()) {
         Column {
-            Image(
-                painter = painterResource(post.photo),
-                contentDescription = post.caption,
+            AsyncImage(
+                model = post.photo,
+                contentDescription = caption,
                 contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.missingphoto),
+                error = painterResource(R.drawable.missingphoto),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
             )
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = post.username,
+                    text = username,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -93,7 +102,7 @@ fun PostRow(post: Post, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = post.location,
+                        text = location,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
@@ -102,7 +111,7 @@ fun PostRow(post: Post, modifier: Modifier = Modifier) {
                     )
                 }
                 Text(
-                    text = post.caption,
+                    text = caption,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

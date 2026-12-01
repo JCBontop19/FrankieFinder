@@ -1,30 +1,51 @@
 package com.example.frankiefinder
 
-import java.lang.System.currentTimeMillis
-
 /**
  * The data source for Frankie posts, currently hardcoded, accessed by only the ViewModels
  * Will eventually load data from the Frankie Server
  */
 class Database {
-    /** The time the Database was created, in milliseconds. Used as each post's timestamp. */
-    private val now = currentTimeMillis()
+    companion object {
+        /** Milliseconds in one minute, hour, and day, used to build sample timestamps. */
+        private const val MINUTE = 60 * 1000L
+        private const val HOUR = 60 * MINUTE
+        private const val DAY = 24 * HOUR
+
+        /** Prefix for loading a drawable from inside the app as an image address (used by Coil). */
+        private const val DRAWABLE_PREFIX = "android.resource://com.example.frankiefinder/drawable/"
+
+        /**
+         * The post returned when a requested post doesn't exist.
+         * Text fields are blank; the screens show resource strings for ID -1 instead.
+         * The blank photo makes Coil fall back to its error image (missingphoto).
+         */
+        val EMPTY_POST = Post(-1, "", "", "", "", 0L)
+    }
+    /** The time the Database was created, in milliseconds. */
+    private val now = System.currentTimeMillis()
+
+    /**
+     * Builds an image address for a drawable bundled with the app.
+     * @param name (String) the drawable's file name without extension, e.g. "photo1".
+     * @return (String) an android.resource address Coil can load.
+     */
+    private fun drawable(name: String): String = DRAWABLE_PREFIX + name
+
     /**
      * A MutableList<Post> of posts holding all Frankie sighting posts made by users,
      *      built once so changes persist while the app is running
     */
     private val posts = mutableListOf(
-        Post(-1, "Unknown", R.drawable.missingphoto, "Image unavailable", "No location set", now),
-        Post(1, "JDavis", R.drawable.photo1, "Photo1", "The DUC", now),
-        Post(2, "RVPerez", R.drawable.photo2, "Photo2", "Bilera Hall", now),
-        Post(3, "CSmoker", R.drawable.photo3, "Photo3", "Dooling Hall", now),
-        Post(4, "VTran", R.drawable.photo4, "Photo4", "Labuda Hall", now),
-        Post(5, "LJames", R.drawable.photo5, "Photo5", "The Hurd", now),
-        Post(6, "JacobD", R.drawable.photo6, "Photo6", "The DUC", now),
-        Post(7, "RaymondVP", R.drawable.photo7, "Photo7", "Bilera Hall", now),
-        Post(8, "ClaytonS", R.drawable.photo8, "Photo8", "Dooling Hall", now),
-        Post(9, "VincentT", R.drawable.photo9, "Photo9", "Labuda Hall", now),
-        Post(10, "LeBronJ", R.drawable.photo10, "Photo10", "The Hurd", now)
+        Post(1, "JDavis", drawable("photo1"), "Frankie napping by the fountain", "DeSales University Center (DUC)", now - 25 * MINUTE),
+        Post(2, "RVPerez", drawable("photo2"), "Caught Frankie sneaking a snack", "Billera Hall", now - 3 * HOUR),
+        Post(3, "CSmoker", drawable("photo3"), "Frankie on his way to class", "Dooling Hall", now - 1 * DAY - 2 * HOUR),
+        Post(4, "VTran", drawable("photo4"), "Frankie at the theater rehearsal", "Labuda Center for the Performing Arts", now - 2 * DAY),
+        Post(5, "LJames", drawable("photo5"), "Throwback: Frankie at the pep rally", "Hurd Science Center", now - 40 * DAY),
+        Post(6, "JacobD", drawable("photo6"), "Lunch break with Frankie", "DeSales University Center (DUC)", now - 4 * DAY),
+        Post(7, "RaymondVP", drawable("photo7"), "Frankie guarding the front doors", "Billera Hall", now - 6 * DAY),
+        Post(8, "ClaytonS", drawable("photo8"), "Throwback: first Frankie sighting of the year", "Dooling Hall", now - 75 * DAY),
+        Post(9, "VincentT", drawable("photo9"), "Frankie studying harder than me", "Labuda Center for the Performing Arts", now - 12 * DAY),
+        Post(10, "LeBronJ", drawable("photo10"), "Frankie warming up before the game", "Hurd Science Center", now - 20 * DAY)
     )
 
     /**
@@ -38,12 +59,12 @@ class Database {
     /**
      * Searches the posts list for the input ID.
      * @param postID (Int) the ID of the post to find.
-     * @return post (Post?) the post with the matching ID, or null if none exists.
+     * @return post (Post) the post with the matching ID, or EMPTY_POST if none exists.
      */
-    fun getPostById(postID: Int): Post? {
+    fun getPostById(postID: Int): Post {
         for (post in posts) {
             if (postID == post.postID) { return post }
         }
-        return null
+        return EMPTY_POST
     }
 }

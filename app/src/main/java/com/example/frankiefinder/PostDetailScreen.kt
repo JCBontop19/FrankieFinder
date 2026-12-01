@@ -1,9 +1,7 @@
 package com.example.frankiefinder
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,19 +13,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 
 
 /**
  * Displays the full details of one Frankie post.
- * Gets PostDetailViewModel, asks it to load the post with the given ID,
- * and shows either the post or a "Post not found" message.
+ * Gets PostDetailViewModel, asks it to load the post with the given ID.
  * @param postID (Int) the ID of the post to show, passed in from the intent extra.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the post detail UI.
@@ -41,19 +39,7 @@ fun PostDetailScreen(postID: Int, modifier: Modifier = Modifier) {
 
     val post = postDetailViewModel.post
 
-    if (post == null) {
-        Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Post not found",
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
-    } else {
-        PostDetailContent(post = post, modifier = modifier)
-    }
+    PostDetailContent(post = post, modifier = modifier)
 }
 
 
@@ -68,22 +54,30 @@ fun PostDetailContent(post: Post, modifier: Modifier = Modifier) {
     // Turns the timestamp into text
     val timeAgo = DateUtils.getRelativeTimeSpanString(post.timestamp).toString()
 
+    // The empty post (ID -1) has blank text, so show the resource strings instead
+    val isEmptyPost = post.postID == -1
+    val username = if (isEmptyPost) stringResource(R.string.user_unknown) else post.username
+    val caption = if (isEmptyPost) stringResource(R.string.caption_unavailable) else post.caption
+    val location = if (isEmptyPost) stringResource(R.string.location_none) else post.location
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        Image(
-            painter = painterResource(post.photo),
-            contentDescription = post.caption,
+        AsyncImage(
+            model = post.photo,
+            contentDescription = caption,
             contentScale = ContentScale.Crop,
+            placeholder = painterResource(R.drawable.missingphoto),
+            error = painterResource(R.drawable.missingphoto),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(350.dp)
         )
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = post.username,
+                text = username,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -94,7 +88,7 @@ fun PostDetailContent(post: Post, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = post.location,
+                    text = location,
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
@@ -103,7 +97,7 @@ fun PostDetailContent(post: Post, modifier: Modifier = Modifier) {
                 )
             }
             Text(
-                text = post.caption,
+                text = caption,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 16.dp)
             )

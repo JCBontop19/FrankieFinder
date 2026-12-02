@@ -33,6 +33,10 @@ class CreatePostActivity : ComponentActivity() {
                             // Tell MainActivity a post was made, then close this screen
                             setResult(RESULT_OK)
                             finish()
+                        },
+                        onCancel = {
+                            // No photo was taken: close without posting
+                            finish()
                         }
                     )
                 }
@@ -40,3 +44,4 @@ class CreatePostActivity : ComponentActivity() {
         }
     }
 }
+

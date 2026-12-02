@@ -6,8 +6,6 @@
     <string name="filter_day">Day</string>
     <string name="filter_week">Week</string>
     <string name="filter_month">Month</string>
-    <string name="camera_button">Spotted Frankie? Take a photo</string>
-    <string name="no_camera_app">No camera app found</string>
 
     <!-- Empty post -->
     <string name="user_unknown">Unknown</string>
@@ -83,4 +81,9 @@
     <string name="post_screen_title">New Post</string>
     <string name="profile_screen_title">Profile</string>
     <string name="back_button">Back</string>
+
+    <!-- Camera -->
+    <string name="photo_preview">Photo of Frankie</string>
+    <string name="camera_button">Spotted Frankie? Take a photo</string>
+    <string name="no_camera_app">No camera app found</string>
 </resources>

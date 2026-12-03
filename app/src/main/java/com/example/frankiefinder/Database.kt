@@ -48,6 +48,8 @@ val EMPTY_POST = Post(-1, "", "", "", "", 0L)
  */
 class Database {
 
+    private var posts: List<Post> = emptyList()
+
     suspend fun loadPosts(): List<Post> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/getPosts.php")
@@ -57,17 +59,17 @@ class Database {
             client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (response.isSuccessful) {
-                    val parsed = parsePosts(body)
+                    posts = parsePosts(body)
                     Log.d("Database", "Parsed ${posts.size} posts")
-                    parsed
+                    posts
                 } else {
                     Log.e("Database", "HTTP ${response.code}: $body")
-                    emptyList()
+                    posts
                 }
             }
         } catch (e: Exception) {
             Log.e("Database", "Failed to load posts", e)
-            emptyList()
+            posts
         }
     }
 
@@ -94,7 +96,8 @@ class Database {
     }
 
     fun loadSampleJSONPosts(): List<Post>{
-        return parsePosts(SAMPLE_JSON)
+        posts = parsePosts(SAMPLE_JSON)
+        return posts
     }
 
     /** The time the Database was created, in milliseconds. */
@@ -112,7 +115,7 @@ class Database {
      * A MutableList<Post> of posts holding all Frankie sighting posts made by users,
      *      built once so changes persist while the app is running
      */
-    private val posts = mutableListOf(
+    /*private val posts = mutableListOf(
         Post(1, "JDavis", drawable("photo1"), "Frankie napping by the fountain", "DeSales University Center (DUC)", now - 25 * MINUTE),
         Post(2, "RVPerez", drawable("photo2"), "Caught Frankie sneaking a snack", "Billera Hall", now - 3 * HOUR),
         Post(3, "CSmoker", drawable("photo3"), "Frankie on his way to class", "Dooling Hall", now - 1 * DAY - 2 * HOUR),
@@ -123,7 +126,7 @@ class Database {
         Post(8, "ClaytonS", drawable("photo8"), "Throwback: first Frankie sighting of the year", "Dooling Hall", now - 75 * DAY),
         Post(9, "VincentT", drawable("photo9"), "Frankie studying harder than me", "Labuda Center for the Performing Arts", now - 12 * DAY),
         Post(10, "LeBronJ", drawable("photo10"), "Frankie warming up before the game", "Hurd Science Center", now - 20 * DAY)
-    )
+    )*/
 
     /**
      * Returns all stored Frankie posts.

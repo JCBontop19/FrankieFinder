@@ -33,9 +33,11 @@ class FrankieViewModel : ViewModel() {
      */
     fun loadPosts() {
         //posts = database.loadPostTest().sortedByDescending { it.timestamp }
-        viewModelScope.launch {
-            database.loadPosts()
-        }
+        /*viewModelScope.launch {
+            posts = database.loadPosts().sortedByDescending { it.timestamp }
+        }*/
+
+        posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
     }
 
 

@@ -5,13 +5,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 
 /** Milliseconds in one minute, hour, and day, used to build sample timestamps. */
 private const val MINUTE = 60 * 1000L
 private const val HOUR = 60 * MINUTE
 private const val DAY = 24 * HOUR
-
+private val client = OkHttpClient()
 /** Prefix for loading a drawable from inside the app as an image address (used by Coil). */
 private const val DRAWABLE_PREFIX = "android.resource://com.example.frankiefinder/drawable/"
 
@@ -24,9 +23,28 @@ val EMPTY_POST = Post(-1, "", "", "", "", 0L)
 
 /**
  * The data source for Frankie posts, currently hardcoded, accessed by only the ViewModels
- * Will eventually load data from the Frankie Server
  */
-object Database {
+class Database {
+
+    suspend fun loadPosts() = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/getPosts.php")
+            .build()
+
+        try {
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (response.isSuccessful) {
+                    Log.d("Database", body)
+                } else {
+                    Log.e("Database", "HTTP ${response.code}: $body")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("Database", "Failed to load posts", e)
+        }
+    }
+
     /** The time the Database was created, in milliseconds. */
     private val now = System.currentTimeMillis()
 
@@ -41,7 +59,7 @@ object Database {
     /**
      * A MutableList<Post> of posts holding all Frankie sighting posts made by users,
      *      built once so changes persist while the app is running
-    */
+     */
     private val posts = mutableListOf(
         Post(1, "JDavis", drawable("photo1"), "Frankie napping by the fountain", "DeSales University Center (DUC)", now - 25 * MINUTE),
         Post(2, "RVPerez", drawable("photo2"), "Caught Frankie sneaking a snack", "Billera Hall", now - 3 * HOUR),
@@ -59,7 +77,7 @@ object Database {
      * Returns all stored Frankie posts.
      * @return posts (List<Post>) all posts in the app.
      */
-    fun loadPostItems(): List<Post> {
+    fun loadPostTest(): List<Post> {
         return posts
     }
 
@@ -75,3 +93,4 @@ object Database {
         return EMPTY_POST
     }
 }
+

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlin.collections.sortedByDescending
 
 /**
  * The single ViewModel for Frankie Finder, shared by every screen.
@@ -15,8 +16,6 @@ class FrankieViewModel : ViewModel() {
     /** All posts shown on the timeline, newest first. Only changed by the ViewModel. */
     var posts by mutableStateOf(emptyList<Post>())
         private set
-
-    /** The post open on the detail screen. Starts as EMPTY_POST until loadPost runs. */
     var post by mutableStateOf(EMPTY_POST)
         private set
 
@@ -32,6 +31,7 @@ class FrankieViewModel : ViewModel() {
     fun loadPosts() {
         posts = Database.loadPostItems().sortedByDescending { it.timestamp }
     }
+
 
     /**
      * Gets one post from the Database and stores it in post.

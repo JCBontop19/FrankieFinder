@@ -1,5 +1,12 @@
 package com.example.frankiefinder
 
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+
 /** Milliseconds in one minute, hour, and day, used to build sample timestamps. */
 private const val MINUTE = 60 * 1000L
 private const val HOUR = 60 * MINUTE
@@ -29,6 +36,7 @@ object Database {
      * @return (String) an android.resource address Coil can load.
      */
     private fun drawable(name: String): String = DRAWABLE_PREFIX + name
+
 
     /**
      * A MutableList<Post> of posts holding all Frankie sighting posts made by users,

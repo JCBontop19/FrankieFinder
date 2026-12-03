@@ -31,12 +31,12 @@ class CreatePostActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                         onPostCreated = {
                             // Tell MainActivity a post was made, then close this screen
-                            setResult(RESULT_OK)
-                            finish()
+                            this@CreatePostActivity.setResult(RESULT_OK)
+                            this@CreatePostActivity.finish()
                         },
                         onCancel = {
                             // No photo was taken: close without posting
-                            finish()
+                            this@CreatePostActivity.finish()
                         }
                     )
                 }

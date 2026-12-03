@@ -136,7 +136,7 @@ fun CreatePostScreen(
  * @param context (Context) used to find the cache folder and the app's package name.
  * @return (Uri) the shareable address of the new file.
  */
-private fun createPhotoUri(context: Context): Uri {
+fun createPhotoUri(context: Context): Uri {
     val photoFile = File.createTempFile("frankie_", ".jpg", context.cacheDir)
     return FileProvider.getUriForFile(
         context,

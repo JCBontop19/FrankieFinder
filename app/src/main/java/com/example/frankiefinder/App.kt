@@ -24,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
+
 /**
  * The app's main structure: a bottom bar of buttons and a NavHost holding every screen.
  * Creates ONE FrankieViewModel here and passes it to every screen so they share the same data.
@@ -34,7 +35,6 @@ fun App() {
     //NavController
     val navController = rememberNavController()
     val frankieViewModel: FrankieViewModel = viewModel()
-
     // Opens CreatePostActivity and reloads the timeline if a post was made
     val context = LocalContext.current
     val createPostLauncher = rememberLauncherForActivityResult(

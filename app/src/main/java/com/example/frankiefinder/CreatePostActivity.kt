@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.frankiefinder.ui.theme.FrankieFinderTheme
 
 /**
@@ -26,8 +27,11 @@ class CreatePostActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FrankieFinderTheme {
+                val frankieViewModel: FrankieViewModel = viewModel()
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     CreatePostScreen(
+                        viewModel = frankieViewModel,
                         modifier = Modifier.padding(innerPadding),
                         onPostCreated = {
                             // Tell MainActivity a post was made, then close this screen

@@ -9,13 +9,17 @@ import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,11 +37,18 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import java.io.File
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.foundation.lazy.items
 
 /**
  * The create-post screen. Opens the camera as soon as it appears,
- *      then shows the photo with a button to retake it.
+ *      then shows the photo and a searchable list of campus locations.
  * If the user backs out of the camera without taking a photo, onCancel is called.
+ * @param viewModel (FrankieViewModel) holds the location search text and the picked location.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @param onPostCreated (() -> Unit) called after a post is successfully created.
  * @param onCancel (() -> Unit) called if no photo was taken, so the activity can close.
@@ -45,6 +56,7 @@ import java.io.File
  */
 @Composable
 fun CreatePostScreen(
+    viewModel: FrankieViewModel,
     modifier: Modifier = Modifier,
     onPostCreated: () -> Unit = {},
     onCancel: () -> Unit = {}
@@ -52,6 +64,9 @@ fun CreatePostScreen(
     val context = LocalContext.current
     // Read the message here so it's ready if the camera is missing
     val noCameraMessage = stringResource(R.string.no_camera_app)
+
+    // Every location's display name, read from strings.xml once per redraw
+    val locationNames = CampusLocation.entries.associateWith { stringResource(it.nameRes) }
 
     // The photo that was taken (null until one is taken).
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -126,6 +141,41 @@ fun CreatePostScreen(
                     .fillMaxWidth()
                     .height(350.dp)
             )
+        }
+
+        OutlinedTextField(
+            value = viewModel.locationSearch,
+            onValueChange = viewModel::onSearchChanged,
+            label = { Text(stringResource(R.string.location_label)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null ) },
+            trailingIcon = {
+                if (viewModel.locationSearch.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.onSearchChanged("") }) {
+                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.clear_search))
+                    }
+                }
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (viewModel.selected == null) {
+            val locations = viewModel.filterLocations(locationNames)
+            LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
+                items(locations, key = { it.name }) { location ->
+                    val name = locationNames.getValue(location)
+                    Text(
+                        text = name,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onLocationPicked(location, name) }
+                            .padding(16.dp)
+                    )
+                }
+                if (locations.isEmpty()) {
+                    item { Text(stringResource(R.string.no_matching_locations), Modifier.padding(16.dp)) }
+                }
+            }
         }
     }
 }

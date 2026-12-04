@@ -35,6 +35,7 @@ fun App() {
     //NavController
     val navController = rememberNavController()
     val frankieViewModel: FrankieViewModel = viewModel()
+
     // Opens CreatePostActivity and reloads the timeline if a post was made
     val context = LocalContext.current
     val createPostLauncher = rememberLauncherForActivityResult(

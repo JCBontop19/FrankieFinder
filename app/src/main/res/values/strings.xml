@@ -86,4 +86,9 @@
     <string name="photo_preview">Photo of Frankie</string>
     <string name="camera_button">Spotted Frankie? Take a photo</string>
     <string name="no_camera_app">No camera app found</string>
+
+    <!-- Location picker -->
+    <string name="location_label">Where is he?</string>
+    <string name="clear_search">Clear</string>
+    <string name="no_matching_locations">No matching locations</string>
 </resources>

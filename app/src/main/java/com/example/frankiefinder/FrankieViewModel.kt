@@ -1,28 +1,11 @@
 package com.example.frankiefinder
 
-import android.content.Context
-import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.FormBody
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
-import java.io.StringBufferInputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * The single ViewModel for Frankie Finder, shared by every screen.
@@ -31,7 +14,6 @@ import java.util.Locale
  */
 class FrankieViewModel : ViewModel() {
     private val database = Database()
-    var pendingUri: Uri? = null
 
     /** All posts shown on the timeline, newest first. Only changed by the ViewModel. */
     var posts by mutableStateOf(emptyList<Post>())
@@ -41,18 +23,40 @@ class FrankieViewModel : ViewModel() {
     var post by mutableStateOf(EMPTY_POST)
         private set
 
-    var newPostPhotoUri by mutableStateOf<Uri?>(null)
-        private set
+    /** The caption made by the user for their new post. */
     var newPostCaption by mutableStateOf("")
         private set
+
+    /** The location selected by the user for their new post. */
     var newPostLocation by mutableStateOf("")
         private set
+
+    /** The username that the user logged in with. */
     var currentUsername by mutableStateOf("")
         private set
-    fun setNewPostPhoto(uri: Uri) { newPostPhotoUri = uri }
-    fun onCaptionChange(text: String) { newPostCaption = text }
-    fun onLocationChange(text: String) { newPostLocation = text }
+
+    /**
+     * Updates the username of the person using the app.
+     * Set from the login screen, and from the intent extra in MainActivity and CreatePostActivity.
+     * @param text (String) the username to post as.
+     * @return (Unit) nothing; updates the currentUsername state.
+     */
     fun onUserChange(text: String) { currentUsername = text }
+
+    /**
+     * Updates the caption for the post being created.
+     * @param text (String) the caption the user typed.
+     * @return (Unit) nothing; updates the newPostCaption state.
+     */
+    fun onCaptionChange(text: String) { newPostCaption = text }
+
+    /**
+     * Updates the campus location for the post being created.
+     * @param text (String) the location the user entered.
+     * @return (Unit) nothing; updates the newPostLocation state.
+     */
+    fun onLocationChange(text: String) { newPostLocation = text }
+
     /** Loads the timeline as soon as the ViewModel is created. */
     init {
         loadPosts()
@@ -63,11 +67,11 @@ class FrankieViewModel : ViewModel() {
      * @return (Unit) nothing; updates the posts state.
      */
     fun loadPosts() {
-        /*viewModelScope.launch {
+        viewModelScope.launch {
             posts = database.loadPosts().sortedByDescending { it.timestamp }
-        }*/
+        }
 
-        posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
+        //posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
     }
 
     /**
@@ -80,79 +84,4 @@ class FrankieViewModel : ViewModel() {
         post = database.getPostById(postID)
     }
 
-    fun submitPost(
-        context: Context,
-        onResult: (Boolean) -> Unit
-    ) {
-        val uri = newPostPhotoUri ?: return onResult(false)
-
-        viewModelScope.launch {
-            val success = withContext(Dispatchers.IO) {
-                try {
-                    val bytes =
-                        context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-
-                    val filename = uploadPhoto(bytes) ?: return@withContext false
-
-                    val timestamp = SimpleDateFormat("yyy-MM-dd HH:mm:ss", Locale.US).format(Date())
-                    insertPost(filename, currentUsername, newPostCaption, newPostLocation, timestamp)
-                } catch (e: Exception) {
-                    Log.e("Frankie", "Post failed", e)
-                    false
-                }
-            }
-            onResult(success)
-        }
-    }
-
-    private fun uploadPhoto(bytes: ByteArray): String? {
-
-        val body = MultipartBody.Builder()
-            .setType(MultipartBody.FORM)
-            .addFormDataPart(
-                "photo",
-                "frankie.jpg",
-                bytes.toRequestBody("image/jpeg".toMediaType())
-            )
-            .build()
-
-        val request = Request.Builder()
-            .url("http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/uploadPhotos.php")
-            .post(body)
-            .build()
-
-        OkHttpClient().newCall(request).execute().use { response ->
-            val text = response.body?.string() ?: return null
-            Log.d("Frankie", "Upload response: $text")
-            val json = JSONObject(text)
-            return if (json.optBoolean("success")) json.getString("filename") else null
-        }
-    }
-
-    private fun insertPost(
-        filename: String,
-        username: String,
-        caption: String,
-        location: String,
-        timestamp: String
-    ): Boolean {
-        val body = FormBody.Builder()
-            .add("username", username)
-            .add("photo", filename)
-            .add("caption", caption)
-            .add("location", location)
-            .add("timestamp", timestamp)
-            .build()
-
-        val request = Request.Builder()
-            .url("http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/insertPhotos.php")
-            .post(body)
-            .build()
-
-        OkHttpClient().newCall(request).execute().use { response ->
-            val text = response.body?.string() ?: return false
-            Log.d("Frankie", "Insert response: $text")
-            return JSONObject(text).optBoolean("success")
-        }
-    }
 }

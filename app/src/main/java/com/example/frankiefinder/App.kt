@@ -1,7 +1,6 @@
 package com.example.frankiefinder
 
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
@@ -35,7 +33,6 @@ fun App(frankieViewModel: FrankieViewModel) {
 
     // Needed to start CreatePostActivity from the Post button
     val context = LocalContext.current
-
 
     Scaffold(
         bottomBar = {

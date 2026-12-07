@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.frankiefinder.ui.theme.FrankieFinderTheme
-import kotlin.collections.getValue
 
 /**
  * The entry screen of Frankie Finder (will become the login screen).

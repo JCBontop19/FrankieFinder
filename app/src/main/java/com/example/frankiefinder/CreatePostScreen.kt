@@ -1,7 +1,6 @@
 package com.example.frankiefinder
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,14 +13,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 
 /**
  * Placeholder for the create-post screen (will hold the camera, caption, and location).
@@ -32,7 +28,7 @@ import coil.compose.AsyncImage
 fun CreatePostScreen(
     viewModel: FrankieViewModel,
     onCancel: () -> Unit,
-    onPost: () -> Unit,
+   /*onPost: () -> Unit,*/
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -43,12 +39,6 @@ fun CreatePostScreen(
         Text(
             text = stringResource(R.string.post_screen_title),
             style = MaterialTheme.typography.headlineMedium
-        )
-        AsyncImage(
-            model = viewModel.newPostPhotoUri,
-            contentDescription = "Your Frankie photo",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxWidth().weight(1f)
         )
         Text(
             text = "Posting as: " + viewModel.currentUsername,
@@ -69,10 +59,7 @@ fun CreatePostScreen(
         Row {
             OutlinedButton(onClick = onCancel) { Text("Cancel") }
             Spacer(Modifier.width(8.dp))
-            Button(
-                onClick = onPost,
-                enabled = viewModel.newPostPhotoUri != null && viewModel.newPostCaption.isNotBlank() && viewModel.newPostLocation.isNotBlank()
-            ) { Text("Post") }
+            Button(onClick = {}) { Text("Post") }
         }
     }
 }

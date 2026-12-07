@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import android.net.Uri
 
 /**
  * The single ViewModel for Frankie Finder, shared by every screen.
@@ -33,6 +34,11 @@ class FrankieViewModel : ViewModel() {
     var selectedlocation by mutableStateOf<CampusLocation?>(null)
         private set
 
+    /** The photo the user took for their new post. */
+    var newPostPhotoUri by mutableStateOf<Uri?>(null)
+        private set
+
+    fun onPhotoChange(uri: Uri?) { newPostPhotoUri = uri }
     /** The username that the user logged in with. */
     var currentUsername by mutableStateOf("")
         private set

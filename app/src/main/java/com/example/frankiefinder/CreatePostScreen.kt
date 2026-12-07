@@ -1,13 +1,17 @@
 package com.example.frankiefinder
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +35,11 @@ fun CreatePostScreen(
    /*onPost: () -> Unit,*/
     modifier: Modifier = Modifier
 ) {
+    val errorLine = viewModel.locationText.isNotEmpty() && viewModel.selectedlocation == null
+    val filteredOptions = CampusLocation.entries
+        .map { it to stringResource(it.nameRes) }
+        .filter { (_, text) -> text.contains(viewModel.locationText, ignoreCase = true) }
+
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.Center,
@@ -51,11 +60,27 @@ fun CreatePostScreen(
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
-            value = viewModel.newPostLocation,
+            value = viewModel.locationText,
             onValueChange = viewModel::onLocationChange,
             label = { Text("Location") },
+            singleLine = true,
+            isError = errorLine,
+            supportingText = {
+                if (errorLine) Text("Where is he?")
+            },
             modifier = Modifier.fillMaxWidth()
         )
+        LazyColumn(modifier = Modifier.heightIn(max = 250.dp)) {
+            items (filteredOptions) { (location, text) ->
+                Text(
+                    text = text,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.onLocationSelected(location, text) }
+                        .padding(12.dp)
+                )
+            }
+        }
         Row {
             OutlinedButton(onClick = onCancel) { Text("Cancel") }
             Spacer(Modifier.width(8.dp))

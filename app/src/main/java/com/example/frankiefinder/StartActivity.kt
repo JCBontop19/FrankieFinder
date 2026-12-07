@@ -79,6 +79,7 @@ class StartActivity : ComponentActivity() {
                 value = viewModel.currentUsername,
                 onValueChange = viewModel::onUserChange,
                 label = { Text("Enter username") },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(16.dp))

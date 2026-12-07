@@ -28,7 +28,9 @@ class FrankieViewModel : ViewModel() {
         private set
 
     /** The location selected by the user for their new post. */
-    var newPostLocation by mutableStateOf("")
+    var locationText by mutableStateOf("")
+        private set
+    var selectedlocation by mutableStateOf<CampusLocation?>(null)
         private set
 
     /** The username that the user logged in with. */
@@ -55,7 +57,15 @@ class FrankieViewModel : ViewModel() {
      * @param text (String) the location the user entered.
      * @return (Unit) nothing; updates the newPostLocation state.
      */
-    fun onLocationChange(text: String) { newPostLocation = text }
+    fun onLocationChange(text: String) {
+        locationText = text
+        selectedlocation = null
+    }
+
+    fun onLocationSelected(location: CampusLocation, locationLabel: String) {
+        locationText = locationLabel
+        selectedlocation = location
+    }
 
     /** Loads the timeline as soon as the ViewModel is created. */
     init {

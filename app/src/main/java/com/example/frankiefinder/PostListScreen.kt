@@ -35,8 +35,9 @@ import androidx.navigation.NavController
  */
 @Composable
 fun PostListScreen(
-    navController: NavController,
+    //navController: NavController,
     viewModel: FrankieViewModel,
+    onPostClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val posts = viewModel.posts
@@ -51,8 +52,9 @@ fun PostListScreen(
                 post = post,
                 modifier = Modifier.clickable {
                     // Pick the post first, then show the detail screen
-                    viewModel.loadPost(post.postID)
-                    navController.navigate("detail")
+                    viewModel.loadPostCard(post.postID)
+                    //navController.navigate("detail")
+                    onPostClick()
                 }
             )
         }

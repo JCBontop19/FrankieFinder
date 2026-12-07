@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -16,6 +17,8 @@ import com.example.frankiefinder.ui.theme.FrankieFinderTheme
  * Only shows App(), which holds the timeline, detail, and profile screens using Navigation.
  */
 class MainActivity : ComponentActivity() {
+    private val viewModel: FrankieViewModel by viewModels()
+
     /**
      * Sets up the app's content when the activity is created.
      * @param savedInstanceState (Bundle?) saved state if the activity is being recreated.
@@ -23,6 +26,7 @@ class MainActivity : ComponentActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent.getStringExtra("username")?.let { viewModel.onUserChange(it) }
         enableEdgeToEdge()
         setContent {
             FrankieFinderTheme {
@@ -31,7 +35,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    App()
+                    App(viewModel)
                 }
             }
         }

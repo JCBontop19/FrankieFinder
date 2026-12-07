@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Lets the camera app write photos into this app's cache folder -->
-    <cache-path
-        name="camera_photos"
-        path="." />
+    <cache-path name="post_images" path="images/" />
 </paths>

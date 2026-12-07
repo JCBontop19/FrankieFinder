@@ -1,9 +1,7 @@
 package com.example.frankiefinder
 
-import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,20 +29,13 @@ import androidx.navigation.compose.rememberNavController
  * @return (Unit) nothing; draws the app.
  */
 @Composable
-fun App() {
+fun App(frankieViewModel: FrankieViewModel) {
     //NavController
     val navController = rememberNavController()
-    val frankieViewModel: FrankieViewModel = viewModel()
 
-    // Opens CreatePostActivity and reloads the timeline if a post was made
+    // Needed to start CreatePostActivity from the Post button
     val context = LocalContext.current
-    val createPostLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            frankieViewModel.loadPosts()
-        }
-    }
+
 
     Scaffold(
         bottomBar = {
@@ -53,7 +44,8 @@ fun App() {
                 onPostClick = {
                     // EXPLICIT intent: open the create-post activity
                     val intent = Intent(context, CreatePostActivity::class.java)
-                    createPostLauncher.launch(intent)
+                    intent.putExtra("username", frankieViewModel.currentUsername)
+                    context.startActivity(intent)
                 }
             )
         }
@@ -78,7 +70,7 @@ fun App() {
  */
 fun NavGraphBuilder.navigationGraph(navController: NavController, viewModel: FrankieViewModel) {
     composable("timeline") {
-        PostListScreen(navController, viewModel)
+        PostListScreen(viewModel, onPostClick = { navController.navigate("detail") })
     }
     composable("detail") {
         PostDetailScreen(navController, viewModel)

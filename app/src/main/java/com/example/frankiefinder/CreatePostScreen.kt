@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
- * Placeholder for the create-post screen (will hold the camera, caption, and location).
+ * Placeholder for the create-post screen (will hold the caption and location; camera removed).
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the placeholder.
  */

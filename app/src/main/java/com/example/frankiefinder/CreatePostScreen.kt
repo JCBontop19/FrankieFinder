@@ -49,16 +49,19 @@ fun CreatePostScreen(
             text = stringResource(R.string.post_screen_title),
             style = MaterialTheme.typography.headlineMedium
         )
+
         Text(
             text = "Posting as: " + viewModel.currentUsername,
             modifier = Modifier.fillMaxWidth().padding(16.dp)
-            )
+        )
+
         OutlinedTextField(
             value = viewModel.newPostCaption,
             onValueChange = viewModel::onCaptionChange,
             label = { Text("Caption") },
             modifier = Modifier.fillMaxWidth()
         )
+
         OutlinedTextField(
             value = viewModel.locationText,
             onValueChange = viewModel::onLocationChange,
@@ -70,6 +73,7 @@ fun CreatePostScreen(
             },
             modifier = Modifier.fillMaxWidth()
         )
+
         LazyColumn(modifier = Modifier.heightIn(max = 250.dp)) {
             items (filteredOptions) { (location, text) ->
                 Text(
@@ -81,6 +85,7 @@ fun CreatePostScreen(
                 )
             }
         }
+
         Row {
             OutlinedButton(onClick = onCancel) { Text("Cancel") }
             Spacer(Modifier.width(8.dp))

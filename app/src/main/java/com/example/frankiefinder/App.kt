@@ -1,6 +1,10 @@
 package com.example.frankiefinder
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,15 +14,21 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import java.io.File
 
 
 /**
@@ -34,15 +44,28 @@ fun App(frankieViewModel: FrankieViewModel) {
     // Needed to start CreatePostActivity from the Post button
     val context = LocalContext.current
 
+    var tempPhotoUri by remember { mutableStateOf<Uri?>(null) }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && tempPhotoUri != null) {
+            val intent = Intent(context, CreatePostActivity::class.java).apply {
+                putExtra("username", frankieViewModel.currentUsername)
+                putExtra("photoUri", tempPhotoUri.toString())
+            }
+            context.startActivity(intent)
+        }
+    }
+
     Scaffold(
         bottomBar = {
             BottomButtonBar(
                 navController = navController,
                 onPostClick = {
-                    // EXPLICIT intent: open the create-post activity
-                    val intent = Intent(context, CreatePostActivity::class.java)
-                    intent.putExtra("username", frankieViewModel.currentUsername)
-                    context.startActivity(intent)
+                    val uri = createTempImageUri(context)
+                    tempPhotoUri = uri
+                    cameraLauncher.launch(uri)
                 }
             )
         }
@@ -56,6 +79,19 @@ fun App(frankieViewModel: FrankieViewModel) {
             navigationGraph(navController = navController, viewModel = frankieViewModel)
         }
     }
+}
+
+/**
+ * Creates a temporary file in cacheDir and returns its FileProvider content Uri.
+ */
+fun createTempImageUri(context: Context): Uri {
+    val imageDir = File(context.cacheDir, "images").apply { mkdirs() }
+    val imageFile = File(imageDir, "post_photo_${System.currentTimeMillis()}.jpg")
+    return FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        imageFile
+    )
 }
 
 //NavGraph

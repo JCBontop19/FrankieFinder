@@ -1,5 +1,6 @@
 package com.example.frankiefinder
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,8 +14,8 @@ import com.example.frankiefinder.ui.theme.FrankieFinderTheme
 
 /**
  * The create-post activity of Frankie Finder.
- * Started from the bottom bar's Post button with an explicit intent.
- * Shows a placeholder screen until making a post is built; Back returns to the timeline.
+ * Started from the bottom bar's Post button with an explicit intent after taking a photo.
+ * Shows the preview of the photo, caption, and location selectors.
  */
 class CreatePostActivity : ComponentActivity() {
     private val viewModel: FrankieViewModel by viewModels()
@@ -26,7 +27,10 @@ class CreatePostActivity : ComponentActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent.getStringExtra("username")?.let {viewModel.onUserChange(it) }
+        intent.getStringExtra("username")?.let { viewModel.onUserChange(it) }
+        intent.getStringExtra("photoUri")?.let { uriString ->
+            viewModel.onPhotoChange(Uri.parse(uriString))
+        }
 
         enableEdgeToEdge()
         setContent {

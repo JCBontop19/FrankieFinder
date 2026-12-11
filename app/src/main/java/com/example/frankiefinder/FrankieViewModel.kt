@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import android.net.Uri
-
+import android.content.Context
 /**
  * The single ViewModel for Frankie Finder, shared by every screen.
  * Holds the timeline's posts and the post currently open on the detail screen.
@@ -45,6 +45,13 @@ class FrankieViewModel : ViewModel() {
 
     val userPosts: List<Post>
         get() = posts.filter { it.username.equals(currentUsername, ignoreCase = true) }
+
+    private val uploader = PhotoUploader()
+    var lastUploadedFileStatus by mutableStateOf<String?>(null)
+        private set
+
+    var lastUploadedFileName by mutableStateOf<String?>(null)
+        private set
 
     /**
      * Updates the username of the person using the app.
@@ -108,4 +115,15 @@ class FrankieViewModel : ViewModel() {
         post = database.getPostById(postID)
     }
 
+    fun uploadPhoto(context: Context) {
+        val uri = newPostPhotoUri ?: return
+        viewModelScope.launch {
+            lastUploadedFileStatus = "Uploading…"
+            uploader.upload(context.applicationContext, uri)
+                .onSuccess { filename -> lastUploadedFileStatus = "Uploaded: $filename" }
+                .onFailure { e -> lastUploadedFileStatus = "Failed: ${e.message}" }
+                println(lastUploadedFileStatus)
+
+        }
+    }
 }

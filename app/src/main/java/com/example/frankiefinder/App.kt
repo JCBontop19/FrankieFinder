@@ -61,9 +61,7 @@ fun App(frankieViewModel: FrankieViewModel) {
 
     val onLogout: () -> Unit = {
         frankieViewModel.logout()
-        val intent = Intent(context, StartActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
+        val intent = Intent(context, StartActivity::class.java).apply {}
         context.startActivity(intent)
     }
 
@@ -127,10 +125,7 @@ fun NavGraphBuilder.navigationGraph(
         PostDetailScreen(navController, viewModel)
     }
     composable("profile") {
-        ProfileScreen(
-            viewModel = viewModel,
-            onLogout = onLogout
-        )
+        ProfileScreen(viewModel = viewModel, onLogout = onLogout)
     }
 }
 

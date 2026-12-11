@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.startActivity
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -58,6 +59,14 @@ fun App(frankieViewModel: FrankieViewModel) {
         }
     }
 
+    val onLogout: () -> Unit = {
+        frankieViewModel.logout()
+        val intent = Intent(context, StartActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        context.startActivity(intent)
+    }
+
     Scaffold(
         bottomBar = {
             BottomButtonBar(
@@ -76,7 +85,11 @@ fun App(frankieViewModel: FrankieViewModel) {
             startDestination = "timeline",
             modifier = Modifier.padding(innerPadding)
         ) {
-            navigationGraph(navController = navController, viewModel = frankieViewModel)
+            navigationGraph(
+                navController = navController,
+                viewModel = frankieViewModel,
+                onLogout = onLogout
+            )
         }
     }
 }
@@ -101,7 +114,12 @@ fun createTempImageUri(context: Context): Uri {
  * @param viewModel (FrankieViewModel) the app's shared ViewModel.
  * @return (Unit) nothing; adds the destinations to the graph.
  */
-fun NavGraphBuilder.navigationGraph(navController: NavController, viewModel: FrankieViewModel) {
+fun NavGraphBuilder.navigationGraph(
+    navController: NavController,
+    viewModel: FrankieViewModel,
+    onLogout: () -> Unit,
+    //finish: () -> Unit
+) {
     composable("timeline") {
         PostListScreen(viewModel, onPostClick = { navController.navigate("detail") })
     }
@@ -109,7 +127,10 @@ fun NavGraphBuilder.navigationGraph(navController: NavController, viewModel: Fra
         PostDetailScreen(navController, viewModel)
     }
     composable("profile") {
-        ProfileScreen()
+        ProfileScreen(
+            viewModel = viewModel,
+            onLogout = onLogout
+        )
     }
 }
 

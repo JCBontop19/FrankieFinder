@@ -48,7 +48,7 @@ fun PostListScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(posts, key = { post -> post.postID }) { post ->
-            PostRow(
+            PostCard(
                 post = post,
                 modifier = Modifier.clickable {
                     // Pick the post first, then show the detail screen
@@ -69,7 +69,7 @@ fun PostListScreen(
  * @return (Unit) nothing; draws a single post card.
  */
 @Composable
-fun PostRow(post: Post, modifier: Modifier = Modifier) {
+fun PostCard(post: Post, modifier: Modifier = Modifier) {
     // Turns the timestamp into text
     val timeAgo = DateUtils.getRelativeTimeSpanString(post.timestamp).toString()
 

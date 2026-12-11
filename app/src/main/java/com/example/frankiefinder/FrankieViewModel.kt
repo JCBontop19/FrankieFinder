@@ -43,6 +43,9 @@ class FrankieViewModel : ViewModel() {
     var currentUsername by mutableStateOf("")
         private set
 
+    val userPosts: List<Post>
+        get() = posts.filter { it.username.equals(currentUsername, ignoreCase = true) }
+
     /**
      * Updates the username of the person using the app.
      * Set from the login screen, and from the intent extra in MainActivity and CreatePostActivity.
@@ -73,6 +76,11 @@ class FrankieViewModel : ViewModel() {
         selectedlocation = location
     }
 
+    fun logout() {
+        currentUsername = ""
+        posts = emptyList()
+    }
+
     /** Loads the timeline as soon as the ViewModel is created. */
     init {
         loadPosts()
@@ -83,11 +91,11 @@ class FrankieViewModel : ViewModel() {
      * @return (Unit) nothing; updates the posts state.
      */
     fun loadPosts() {
-        viewModelScope.launch {
+        /*viewModelScope.launch {
             posts = database.loadPosts().sortedByDescending { it.timestamp }
-        }
+        }*/
 
-        //posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
+        posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
     }
 
     /**

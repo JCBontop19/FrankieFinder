@@ -25,7 +25,10 @@ class MainActivity : ComponentActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent.getStringExtra("username")?.let { viewModel.onUserChange(it) }
+
+        if (viewModel.currentUsername.isEmpty()) {
+            viewModel.onUserChange(intent.getStringExtra("username") ?: "")
+        }
         enableEdgeToEdge()
         setContent {
             FrankieFinderTheme {

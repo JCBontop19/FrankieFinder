@@ -91,11 +91,11 @@ class FrankieViewModel : ViewModel() {
      * @return (Unit) nothing; updates the posts state.
      */
     fun loadPosts() {
-        /*viewModelScope.launch {
+        viewModelScope.launch {
             posts = database.loadPosts().sortedByDescending { it.timestamp }
-        }*/
+        }
 
-        posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
+        //posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
     }
 
     /**

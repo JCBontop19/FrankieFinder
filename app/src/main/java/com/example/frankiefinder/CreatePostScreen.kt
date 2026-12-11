@@ -64,7 +64,7 @@ fun CreatePostScreen(
             AsyncImage(
                 model = uri,
                 contentDescription = "Post photo preview",
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)

@@ -38,10 +38,10 @@ import coil.compose.AsyncImage
 fun CreatePostScreen(
     viewModel: FrankieViewModel,
     onCancel: () -> Unit,
-   /*onPost: () -> Unit,*/
+   onPost: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val errorLine = viewModel.locationText.isNotEmpty() && viewModel.selectedlocation == null
+    val errorLine = viewModel.locationText.isNotEmpty() && viewModel.selectedLocation == null
     val filteredOptions = CampusLocation.entries
         .map { it to stringResource(it.nameRes) }
         .filter { (_, text) -> text.contains(viewModel.locationText, ignoreCase = true) }
@@ -108,17 +108,17 @@ fun CreatePostScreen(
         Row {
             OutlinedButton(onClick = onCancel) { Text("Cancel") }
             Spacer(Modifier.width(8.dp))
-            /*Button(onClick = {
-                println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                println(viewModel.newPostPhotoUri)}) { Text("Post")}*/
             val context = LocalContext.current
 
             Button(onClick = {
-                viewModel.uploadPhoto(context) }) {
-                Text("Post")
+                viewModel.submitPost(context, onPost) },
+                enabled = viewModel.newPostPhotoUri != null &&
+                        viewModel.newPostCaption.isNotBlank() &&
+                        viewModel.selectedLocation != null &&
+                        !viewModel.isPosting
+            ) {
+                Text(if (viewModel.isPosting) "Posting..." else "Post")
             }
-            viewModel.uploadStatus?.let { Text(it) }
-
         }
     }
 }

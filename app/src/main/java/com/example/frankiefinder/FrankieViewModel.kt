@@ -31,11 +31,14 @@ class FrankieViewModel : ViewModel() {
     /** The location selected by the user for their new post. */
     var locationText by mutableStateOf("")
         private set
-    var selectedlocation by mutableStateOf<CampusLocation?>(null)
+    var selectedLocation by mutableStateOf<CampusLocation?>(null)
         private set
 
     /** The photo the user took for their new post. */
     var newPostPhotoUri by mutableStateOf<Uri?>(null)
+        private set
+
+    var isPosting by mutableStateOf(false)
         private set
 
     fun onPhotoChange(uri: Uri?) { newPostPhotoUri = uri }
@@ -75,12 +78,12 @@ class FrankieViewModel : ViewModel() {
      */
     fun onLocationChange(text: String) {
         locationText = text
-        selectedlocation = null
+        selectedLocation = null
     }
 
     fun onLocationSelected(location: CampusLocation, locationLabel: String) {
         locationText = locationLabel
-        selectedlocation = location
+        selectedLocation = location
     }
 
     fun logout() {
@@ -115,15 +118,33 @@ class FrankieViewModel : ViewModel() {
         post = database.getPostById(postID)
     }
 
-    fun uploadPhoto(context: Context) {
+    fun submitPost(context: Context, onPosted: () -> Unit) {
         val uri = newPostPhotoUri ?: return
-        viewModelScope.launch {
-            lastUploadedFileStatus = "Uploading…"
-            uploader.upload(context.applicationContext, uri)
-                .onSuccess { filename -> lastUploadedFileStatus = "Uploaded: $filename" }
-                .onFailure { e -> lastUploadedFileStatus = "Failed: ${e.message}" }
-                println(lastUploadedFileStatus)
+        val location = selectedLocation ?: return
+        if (isPosting) return
 
+        viewModelScope.launch {
+            isPosting = true
+            lastUploadedFileStatus = "Uploading photo…"
+
+            // Step 1: upload the photo
+            val filename = uploader.upload(context.applicationContext, uri).getOrElse { e ->
+                lastUploadedFileStatus = "Upload failed: ${e.message}"
+                isPosting = false
+                return@launch
+            }
+            lastUploadedFileName = filename
+
+            // Step 2: create the post using that filename
+            lastUploadedFileStatus = "Creating post…"
+            uploader.insertPost(currentUsername, filename, newPostCaption, locationText)
+                .onSuccess {
+                    lastUploadedFileStatus = "Posted!"
+                    onPosted()
+                }
+                .onFailure { e -> lastUploadedFileStatus = "Post Failed: ${e.message}" }
+
+            isPosting = false
         }
     }
 }

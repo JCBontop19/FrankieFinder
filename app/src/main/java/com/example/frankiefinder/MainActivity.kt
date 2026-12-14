@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+
         if (viewModel.currentUsername.isEmpty()) {
             viewModel.onUserChange(intent.getStringExtra("username") ?: "")
         }
@@ -41,5 +42,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadPosts()
     }
 }

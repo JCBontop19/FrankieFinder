@@ -39,8 +39,7 @@ class CreatePostActivity : ComponentActivity() {
                     CreatePostScreen(
                         viewModel = viewModel,
                         onCancel = ::finish,
-                        /*onPost = { }
-                        },*/
+                        onPost = ::finish,
                         modifier = Modifier.padding(innerPadding))
                 }
             }

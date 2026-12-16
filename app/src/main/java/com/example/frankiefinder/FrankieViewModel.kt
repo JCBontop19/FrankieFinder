@@ -49,6 +49,41 @@ class FrankieViewModel : ViewModel() {
     val userPosts: List<Post>
         get() = posts.filter { it.username.equals(currentUsername, ignoreCase = true) }
 
+    /** True to show the newest posts first on the timeline, false for oldest first. */
+    var newestFirst by mutableStateOf(true)
+        private set
+
+    /** The location the timeline is filtered to, or null to show every location. */
+    var locationFilter by mutableStateOf<String?>(null)
+        private set
+
+    /** The posts shown on the timeline, after the location filter and sort order are applied. */
+    val timelinePosts: List<Post>
+        get() {
+            val filtered = locationFilter?.let { location ->
+                posts.filter { it.location == location }
+            } ?: posts
+            // posts is already newest first, so reversing gives oldest first
+            return if (newestFirst) filtered else filtered.reversed()
+        }
+
+    /** Every location that has at least one post, alphabetically, for the filter menu. */
+    val postLocations: List<String>
+        get() = posts.map { it.location }.filter { it.isNotBlank() }.distinct().sorted()
+
+    /**
+     * Switches the timeline between newest first and oldest first.
+     * @return (Unit) nothing; flips the newestFirst state.
+     */
+    fun onSortToggle() { newestFirst = !newestFirst }
+
+    /**
+     * Filters the timeline to one location.
+     * @param location (String?) the location to show, or null to show every location.
+     * @return (Unit) nothing; updates the locationFilter state.
+     */
+    fun onLocationFilterChange(location: String?) { locationFilter = location }
+
     private val uploader = PhotoUploader()
     var lastUploadedFileStatus by mutableStateOf<String?>(null)
         private set

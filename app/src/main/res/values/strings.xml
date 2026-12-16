@@ -81,4 +81,10 @@
     <string name="post_screen_title">New Post</string>
     <string name="profile_screen_title">Profile</string>
     <string name="back_button">Back</string>
+
+    <!-- Timeline filter -->
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="filter_all_locations">All locations</string>
+    <string name="no_posts_at_location">No Frankie sightings here yet</string>
 </resources>

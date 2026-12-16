@@ -9,12 +9,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,7 +38,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.navigation.NavController
 
 /**
- * Displays the timeline: a scrolling list of every Frankie post.
+ * Displays the timeline: a filter bar, then a scrolling list of Frankie posts.
+ * The filter bar flips the sort order and limits the list to one location.
  * Tapping a post tells the ViewModel which post was picked, then navigates to the detail screen.
  * @param navController (NavController) used to open the detail screen.
  * @param viewModel (FrankieViewModel) the app's shared ViewModel.
@@ -40,23 +53,122 @@ fun PostListScreen(
     onPostClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val posts = viewModel.posts
+    val posts = viewModel.timelinePosts
+    val listState = rememberLazyListState()
 
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        items(posts, key = { post -> post.postID }) { post ->
-            PostCard(
-                post = post,
-                modifier = Modifier.clickable {
-                    // Pick the post first, then show the detail screen
-                    viewModel.loadPostCard(post.postID)
-                    //navController.navigate("detail")
-                    onPostClick()
-                }
+    Column(modifier = modifier.fillMaxSize()) {
+        TimelineFilterBar(
+            newestFirst = viewModel.newestFirst,
+            locationFilter = viewModel.locationFilter,
+            locations = viewModel.postLocations,
+            onSortToggle = {
+                viewModel.onSortToggle()
+                // Start at the top of the new order. requestScrollToItem waits for the
+                // reordered list; otherwise LazyColumn follows the old top post to the bottom.
+                listState.requestScrollToItem(0)
+            },
+            onLocationSelected = { location ->
+                viewModel.onLocationFilterChange(location)
+                listState.requestScrollToItem(0)
+            }
+        )
+
+        // Only show the empty message once posts have loaded, so it doesn't flash on startup
+        if (posts.isEmpty() && viewModel.posts.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.no_posts_at_location),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(32.dp)
             )
+        }
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(posts, key = { post -> post.postID }) { post ->
+                PostCard(
+                    post = post,
+                    modifier = Modifier.clickable {
+                        // Pick the post first, then show the detail screen
+                        viewModel.loadPostCard(post.postID)
+                        //navController.navigate("detail")
+                        onPostClick()
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The bar above the timeline: a button that flips the sort order,
+ * and a dropdown that filters posts to one location.
+ * @param newestFirst (Boolean) true if the timeline is showing newest posts first.
+ * @param locationFilter (String?) the location being shown, or null for every location.
+ * @param locations (List<String>) every location that has posts, for the dropdown.
+ * @param onSortToggle (() -> Unit) called when the sort button is tapped.
+ * @param onLocationSelected ((String?) -> Unit) called with the picked location, or null for all.
+ * @return (Unit) nothing; draws the filter bar.
+ */
+@Composable
+fun TimelineFilterBar(
+    newestFirst: Boolean,
+    locationFilter: String?,
+    locations: List<String>,
+    onSortToggle: () -> Unit,
+    onLocationSelected: (String?) -> Unit
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlinedButton(onClick = onSortToggle) {
+            Text(stringResource(if (newestFirst) R.string.sort_newest else R.string.sort_oldest))
+        }
+
+        // Box anchors the dropdown menu under its button
+        Box(modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = { menuOpen = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = locationFilter ?: stringResource(R.string.filter_all_locations),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.filter_all_locations)) },
+                    onClick = {
+                        onLocationSelected(null)
+                        menuOpen = false
+                    }
+                )
+                locations.forEach { location ->
+                    DropdownMenuItem(
+                        text = { Text(location) },
+                        onClick = {
+                            onLocationSelected(location)
+                            menuOpen = false
+                        }
+                    )
+                }
+            }
         }
     }
 }

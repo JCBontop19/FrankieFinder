@@ -1,3 +1,4 @@
+// PostDetailScreen.kt: The detail UI for the post picked on the timeline.
 package com.example.frankiefinder
 
 import android.text.format.DateUtils

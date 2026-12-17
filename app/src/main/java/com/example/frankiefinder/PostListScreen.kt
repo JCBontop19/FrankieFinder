@@ -1,3 +1,4 @@
+// PostListScreen.kt: The timeline UI: the filter bar and the scrolling list of posts.
 package com.example.frankiefinder
 
 import android.text.format.DateUtils
@@ -35,7 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import androidx.compose.foundation.lazy.items
-import androidx.navigation.NavController
 
 /**
  * Displays the timeline: a filter bar, then a scrolling list of Frankie posts.
@@ -48,7 +48,6 @@ import androidx.navigation.NavController
  */
 @Composable
 fun PostListScreen(
-    //navController: NavController,
     viewModel: FrankieViewModel,
     onPostClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -96,7 +95,6 @@ fun PostListScreen(
                     modifier = Modifier.clickable {
                         // Pick the post first, then show the detail screen
                         viewModel.loadPostCard(post.postID)
-                        //navController.navigate("detail")
                         onPostClick()
                     }
                 )

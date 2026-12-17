@@ -1,3 +1,4 @@
+// StartActivity.kt: The first screen of the app, where the user enters a username.
 package com.example.frankiefinder
 
 import android.content.Intent
@@ -80,7 +81,7 @@ class StartActivity : ComponentActivity() {
             OutlinedTextField(
                 value = viewModel.currentUsername,
                 onValueChange = viewModel::onUserChange,
-                label = { Text("Enter username") },
+                label = { Text(stringResource(R.string.username_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )

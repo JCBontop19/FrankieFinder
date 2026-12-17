@@ -1,3 +1,4 @@
+// App.kt: The app's main structure: the camera launcher, navigation graph, and bottom button bar.
 package com.example.frankiefinder
 
 import android.content.Context
@@ -16,13 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat.startActivity
 import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -125,8 +124,7 @@ fun createTempImageUri(context: Context): Uri {
 fun NavGraphBuilder.navigationGraph(
     navController: NavController,
     viewModel: FrankieViewModel,
-    onLogout: () -> Unit,
-    //finish: () -> Unit
+    onLogout: () -> Unit
 ) {
     composable("timeline") {
         PostListScreen(viewModel, onPostClick = { navController.navigate("detail") })

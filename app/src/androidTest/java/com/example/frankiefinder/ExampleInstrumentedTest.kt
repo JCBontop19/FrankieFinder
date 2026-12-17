@@ -15,6 +15,10 @@ import org.junit.Assert.*
  */
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
+    /**
+     * Checks that the app being tested has the right package name.
+     * @return (Unit) nothing; fails if the package name is wrong.
+     */
     @Test
     fun useAppContext() {
         // Context of the app under test.

@@ -1,3 +1,4 @@
+// ImageShrinker.kt: Shrinks photos so they fit the server's upload limits.
 package com.example.frankiefinder
 
 import android.content.Context

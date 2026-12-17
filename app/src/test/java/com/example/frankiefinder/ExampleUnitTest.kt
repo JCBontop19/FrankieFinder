@@ -10,6 +10,10 @@ import org.junit.Assert.*
  * See [testing documentation](http://d.android.com/tools/testing).
  */
 class ExampleUnitTest {
+    /**
+     * Checks that local unit tests run.
+     * @return (Unit) nothing; fails if the sum is wrong.
+     */
     @Test
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)

@@ -1,6 +1,6 @@
+// ProfileScreen.kt: The profile UI: the username, the user's own posts, and Log out.
 package com.example.frankiefinder
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -54,7 +54,7 @@ fun ProfileScreen(
                 actions = {
                     // Anything in "actions" is placed on the right side of the bar
                     OutlinedButton(onClick = onLogout) {
-                        Text("Log out")
+                        Text(stringResource(R.string.logout_button))
                     }
                 }
             )
@@ -80,7 +80,7 @@ fun ProfileScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${userPosts.size} Frankie Sightings",
+                        text = stringResource(R.string.sighting_count, userPosts.size),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -90,7 +90,7 @@ fun ProfileScreen(
             if (userPosts.isEmpty()) {
                 item {
                     Text(
-                        text = "You haven't posted any sightings yet, better go find Frankie!",
+                        text = stringResource(R.string.no_user_posts),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(32.dp),

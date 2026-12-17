@@ -1,3 +1,4 @@
+// FrankieViewModel.kt: Holds the state for every screen and connects the UI to the data classes.
 package com.example.frankiefinder
 
 import androidx.compose.runtime.getValue
@@ -165,8 +166,6 @@ class FrankieViewModel : ViewModel() {
         viewModelScope.launch {
             posts = database.loadPosts().sortedByDescending { it.timestamp }
         }
-
-        //posts = database.loadSampleJSONPosts().sortedByDescending { it.timestamp }
     }
 
     /**
@@ -182,7 +181,7 @@ class FrankieViewModel : ViewModel() {
     /**
      * Sends the new post to the server: uploads the photo, then creates the post with it.
      * Does nothing if the photo or location is missing, or if a post is already being sent.
-     * @param context (Context) used to read the photo.
+     * @param context (Context) used to read the photo and the status messages.
      * @param onPosted (() -> Unit) called only after the post is created successfully.
      * @return (Unit) nothing; updates the isPosting and lastUploadedFile states.
      */
@@ -193,24 +192,28 @@ class FrankieViewModel : ViewModel() {
 
         viewModelScope.launch {
             isPosting = true
-            lastUploadedFileStatus = "Uploading photo…"
+            lastUploadedFileStatus = context.getString(R.string.status_uploading)
 
             // Step 1: upload the photo
             val filename = uploader.upload(context.applicationContext, uri).getOrElse { e ->
-                lastUploadedFileStatus = "Upload failed: ${e.message}"
+                lastUploadedFileStatus =
+                    context.getString(R.string.status_upload_failed, e.message.orEmpty())
                 isPosting = false
                 return@launch
             }
             lastUploadedFileName = filename
 
             // Step 2: create the post using that filename
-            lastUploadedFileStatus = "Creating post…"
+            lastUploadedFileStatus = context.getString(R.string.status_creating)
             uploader.insertPost(currentUsername, filename, newPostCaption, locationText)
                 .onSuccess {
-                    lastUploadedFileStatus = "Posted!"
+                    lastUploadedFileStatus = context.getString(R.string.status_posted)
                     onPosted()
                 }
-                .onFailure { e -> lastUploadedFileStatus = "Post Failed: ${e.message}" }
+                .onFailure { e ->
+                    lastUploadedFileStatus =
+                        context.getString(R.string.status_post_failed, e.message.orEmpty())
+                }
 
             isPosting = false
         }

@@ -1,3 +1,4 @@
+// PhotoUploader.kt: Uploads photos and creates new posts on the Frankie server.
 package com.example.frankiefinder
 
 import android.content.Context

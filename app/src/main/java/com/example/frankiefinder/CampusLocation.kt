@@ -1,3 +1,4 @@
+// CampusLocation.kt: The fixed list of campus locations a post can be tagged with.
 package com.example.frankiefinder
 
 import androidx.annotation.StringRes

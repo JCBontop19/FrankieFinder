@@ -1,3 +1,4 @@
+// CreatePostActivity.kt: The activity that opens after a photo is taken, for finishing a new post.
 package com.example.frankiefinder
 
 import android.net.Uri

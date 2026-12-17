@@ -1,3 +1,4 @@
+// MainActivity.kt: The main activity, which shows the timeline, detail, and profile screens.
 package com.example.frankiefinder
 
 import android.os.Bundle

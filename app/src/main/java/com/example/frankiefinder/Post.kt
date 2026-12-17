@@ -1,3 +1,4 @@
+// Post.kt: The data class for one Frankie sighting.
 package com.example.frankiefinder
 
 /** Represents a single Frankie sighting posted by a specific user.

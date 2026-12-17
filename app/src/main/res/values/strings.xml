@@ -2,10 +2,6 @@
     <string name="app_name">FrankieFinder</string>
     <string name="app_title">Frankie Finder</string>
     <string name="start_button">Start finding Frankie!</string>
-    <string name="no_posts">No Frankie sightings in this time range</string>
-    <string name="filter_day">Day</string>
-    <string name="filter_week">Week</string>
-    <string name="filter_month">Month</string>
 
     <!-- Empty post -->
     <string name="user_unknown">Unknown</string>
@@ -87,4 +83,27 @@
     <string name="sort_oldest">Oldest first</string>
     <string name="filter_all_locations">All locations</string>
     <string name="no_posts_at_location">No Frankie sightings here yet</string>
+
+    <!-- Start screen -->
+    <string name="username_label">Enter username</string>
+
+    <!-- Create post -->
+    <string name="posting_as">Posting as: %1$s</string>
+    <string name="photo_preview">Post photo preview</string>
+    <string name="caption_label">Caption</string>
+    <string name="location_label">Location</string>
+    <string name="location_error">Where is he?</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="post_button">Post</string>
+    <string name="posting_button">Posting...</string>
+    <string name="status_uploading">Uploading photo…</string>
+    <string name="status_upload_failed">Upload failed: %1$s</string>
+    <string name="status_creating">Creating post…</string>
+    <string name="status_posted">Posted!</string>
+    <string name="status_post_failed">Post failed: %1$s</string>
+
+    <!-- Profile -->
+    <string name="logout_button">Log out</string>
+    <string name="sighting_count">%1$d Frankie Sightings</string>
+    <string name="no_user_posts">You haven\'t posted any sightings yet, better go find Frankie!</string>
 </resources>

@@ -1,3 +1,4 @@
+// CreatePostScreen.kt: The create-post UI: photo preview, caption, location search, and buttons.
 package com.example.frankiefinder
 
 import androidx.compose.foundation.clickable
@@ -64,7 +65,7 @@ fun CreatePostScreen(
         )
 
         Text(
-            text = "Posting as: " + viewModel.currentUsername,
+            text = stringResource(R.string.posting_as, viewModel.currentUsername),
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         )
 
@@ -72,7 +73,7 @@ fun CreatePostScreen(
         viewModel.newPostPhotoUri?.let { uri ->
             AsyncImage(
                 model = uri,
-                contentDescription = "Post photo preview",
+                contentDescription = stringResource(R.string.photo_preview),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -85,18 +86,18 @@ fun CreatePostScreen(
         OutlinedTextField(
             value = viewModel.newPostCaption,
             onValueChange = viewModel::onCaptionChange,
-            label = { Text("Caption") },
+            label = { Text(stringResource(R.string.caption_label)) },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = viewModel.locationText,
             onValueChange = viewModel::onLocationChange,
-            label = { Text("Location") },
+            label = { Text(stringResource(R.string.location_label)) },
             singleLine = true,
             isError = errorLine,
             supportingText = {
-                if (errorLine) Text("Where is he?")
+                if (errorLine) Text(stringResource(R.string.location_error))
             },
             modifier = Modifier.fillMaxWidth()
         )
@@ -115,7 +116,9 @@ fun CreatePostScreen(
         }
 
         Row {
-            OutlinedButton(onClick = onCancel) { Text("Cancel") }
+            OutlinedButton(onClick = onCancel) {
+                Text(stringResource(R.string.cancel_button))
+            }
             Spacer(Modifier.width(8.dp))
             val context = LocalContext.current
 
@@ -127,7 +130,11 @@ fun CreatePostScreen(
                         viewModel.selectedLocation != null &&
                         !viewModel.isPosting
             ) {
-                Text(if (viewModel.isPosting) "Posting..." else "Post")
+                Text(
+                    stringResource(
+                        if (viewModel.isPosting) R.string.posting_button else R.string.post_button
+                    )
+                )
             }
         }
     }

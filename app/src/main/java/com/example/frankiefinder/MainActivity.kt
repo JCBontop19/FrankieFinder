@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
 
+        // Get the username sent from StartActivity
         if (viewModel.currentUsername.isEmpty()) {
             viewModel.onUserChange(intent.getStringExtra("username") ?: "")
         }
@@ -44,6 +45,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Reloads the timeline whenever the user returns, so a post they just made shows up.
+     * @return (Unit) nothing; updates the ViewModel's posts.
+     */
     override fun onResume() {
         super.onResume()
         viewModel.loadPosts()

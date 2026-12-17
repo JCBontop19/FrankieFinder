@@ -30,9 +30,13 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
 /**
- * Placeholder for the create-post screen (will hold the caption and location; camera removed).
+ * Displays the create-post screen: a preview of the photo, a caption field,
+ * a searchable list of campus locations, and Cancel and Post buttons.
+ * @param viewModel (FrankieViewModel) the ViewModel holding the new post's details.
+ * @param onCancel (() -> Unit) called when Cancel is tapped.
+ * @param onPost (() -> Unit) called after the post is created successfully.
  * @param modifier (Modifier) layout modifier passed in from the parent.
- * @return (Unit) nothing; draws the placeholder.
+ * @return (Unit) nothing; draws the create-post UI.
  */
 @Composable
 fun CreatePostScreen(
@@ -41,7 +45,10 @@ fun CreatePostScreen(
    onPost: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Show an error when there is text but no location has been picked from the list
     val errorLine = viewModel.locationText.isNotEmpty() && viewModel.selectedLocation == null
+
+    // Only list the locations whose names contain the typed text
     val filteredOptions = CampusLocation.entries
         .map { it to stringResource(it.nameRes) }
         .filter { (_, text) -> text.contains(viewModel.locationText, ignoreCase = true) }
@@ -61,6 +68,7 @@ fun CreatePostScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         )
 
+        // Preview of the photo that was just taken
         viewModel.newPostPhotoUri?.let { uri ->
             AsyncImage(
                 model = uri,
@@ -93,6 +101,7 @@ fun CreatePostScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Matching locations; tapping one selects it
         LazyColumn(modifier = Modifier.heightIn(max = 250.dp)) {
             items (filteredOptions) { (location, text) ->
                 Text(
@@ -110,6 +119,7 @@ fun CreatePostScreen(
             Spacer(Modifier.width(8.dp))
             val context = LocalContext.current
 
+            // Only enabled once there is a photo, caption, and location, and nothing is being sent
             Button(onClick = {
                 viewModel.submitPost(context, onPost) },
                 enabled = viewModel.newPostPhotoUri != null &&

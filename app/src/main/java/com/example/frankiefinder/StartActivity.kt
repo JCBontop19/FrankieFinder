@@ -26,8 +26,9 @@ import androidx.compose.ui.unit.dp
 import com.example.frankiefinder.ui.theme.FrankieFinderTheme
 
 /**
- * The entry screen of Frankie Finder (will become the login screen).
- * Shows the app's title and a button that opens MainActivity using an explicit intent.
+ * The entry screen of Frankie Finder.
+ * Shows the app's title, a username field, and a button that opens
+ * MainActivity using an explicit intent.
  */
 class StartActivity : ComponentActivity() {
     private val viewModel: FrankieViewModel by viewModels()
@@ -59,7 +60,8 @@ class StartActivity : ComponentActivity() {
     }
 
     /**
-     * Displays the start screen: the app title and a button.
+     * Displays the start screen: the app title, a username field, and a button.
+     * The button is disabled until a username is entered.
      * @param modifier (Modifier) layout modifier passed in from the parent.
      * @param onStartClick (() -> Unit) called when the start button is tapped.
      * @return (Unit) nothing; draws the start screen.

@@ -9,9 +9,10 @@ import kotlinx.coroutines.launch
 import android.net.Uri
 import android.content.Context
 /**
- * The single ViewModel for Frankie Finder, shared by every screen.
- * Holds the timeline's posts and the post currently open on the detail screen.
- * Only the ViewModel talks to the Database.
+ * The single ViewModel class for Frankie Finder. Each activity gets its own instance,
+ * so the username and photo are passed between activities with intent extras.
+ * Holds the timeline's posts, the post open on the detail screen, and the new post's details.
+ * Only the ViewModel talks to the Database and PhotoUploader.
  */
 class FrankieViewModel : ViewModel() {
     private val database = Database()
@@ -28,9 +29,11 @@ class FrankieViewModel : ViewModel() {
     var newPostCaption by mutableStateOf("")
         private set
 
-    /** The location selected by the user for their new post. */
+    /** The text in the location field, used to search the list of campus locations. */
     var locationText by mutableStateOf("")
         private set
+
+    /** The location picked from the list, or null if the typed text isn't a picked location. */
     var selectedLocation by mutableStateOf<CampusLocation?>(null)
         private set
 
@@ -38,14 +41,22 @@ class FrankieViewModel : ViewModel() {
     var newPostPhotoUri by mutableStateOf<Uri?>(null)
         private set
 
+    /** True while a post is being sent, so the Post button can't be tapped twice. */
     var isPosting by mutableStateOf(false)
         private set
 
+    /**
+     * Updates the photo for the post being created.
+     * @param uri (Uri?) the photo that was taken, or null for no photo.
+     * @return (Unit) nothing; updates the newPostPhotoUri state.
+     */
     fun onPhotoChange(uri: Uri?) { newPostPhotoUri = uri }
+
     /** The username that the user logged in with. */
     var currentUsername by mutableStateOf("")
         private set
 
+    /** Only the posts made by the current user, shown on the profile screen. */
     val userPosts: List<Post>
         get() = posts.filter { it.username.equals(currentUsername, ignoreCase = true) }
 
@@ -84,10 +95,14 @@ class FrankieViewModel : ViewModel() {
      */
     fun onLocationFilterChange(location: String?) { locationFilter = location }
 
+    /** Sends new posts to the server. */
     private val uploader = PhotoUploader()
+
+    /** The progress or error message for the post being sent, or null if nothing was sent yet. */
     var lastUploadedFileStatus by mutableStateOf<String?>(null)
         private set
 
+    /** The filename the server gave the last uploaded photo. */
     var lastUploadedFileName by mutableStateOf<String?>(null)
         private set
 
@@ -107,20 +122,31 @@ class FrankieViewModel : ViewModel() {
     fun onCaptionChange(text: String) { newPostCaption = text }
 
     /**
-     * Updates the campus location for the post being created.
-     * @param text (String) the location the user entered.
-     * @return (Unit) nothing; updates the newPostLocation state.
+     * Updates the location search text as the user types.
+     * Clears the selected location, so the user has to pick one from the list again.
+     * @param text (String) the text the user typed.
+     * @return (Unit) nothing; updates the locationText and selectedLocation states.
      */
     fun onLocationChange(text: String) {
         locationText = text
         selectedLocation = null
     }
 
+    /**
+     * Sets the new post's location when the user taps one in the list.
+     * @param location (CampusLocation) the location that was tapped.
+     * @param locationLabel (String) the location's display name, shown in the text field.
+     * @return (Unit) nothing; updates the locationText and selectedLocation states.
+     */
     fun onLocationSelected(location: CampusLocation, locationLabel: String) {
         locationText = locationLabel
         selectedLocation = location
     }
 
+    /**
+     * Clears the current user's data when they log out.
+     * @return (Unit) nothing; resets the currentUsername and posts states.
+     */
     fun logout() {
         currentUsername = ""
         posts = emptyList()
@@ -153,6 +179,13 @@ class FrankieViewModel : ViewModel() {
         post = database.getPostById(postID)
     }
 
+    /**
+     * Sends the new post to the server: uploads the photo, then creates the post with it.
+     * Does nothing if the photo or location is missing, or if a post is already being sent.
+     * @param context (Context) used to read the photo.
+     * @param onPosted (() -> Unit) called only after the post is created successfully.
+     * @return (Unit) nothing; updates the isPosting and lastUploadedFile states.
+     */
     fun submitPost(context: Context, onPosted: () -> Unit) {
         val uri = newPostPhotoUri ?: return
         val location = selectedLocation ?: return

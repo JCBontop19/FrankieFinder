@@ -30,11 +30,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import java.io.File
-
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * The app's main structure: a bottom bar of buttons and a NavHost holding every screen.
- * Creates ONE FrankieViewModel here and passes it to every screen so they share the same data.
+ * Passes MainActivity's FrankieViewModel to every screen so they share the same data.
+ * @param frankieViewModel (FrankieViewModel) the ViewModel created by MainActivity.
  * @return (Unit) nothing; draws the app.
  */
 @Composable
@@ -45,8 +46,11 @@ fun App(frankieViewModel: FrankieViewModel) {
     // Needed to start CreatePostActivity from the Post button
     val context = LocalContext.current
 
-    var tempPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    // Where the camera saves the photo. rememberSaveable keeps it if the phone rotates
+    // while the camera is open
+    var tempPhotoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
+    // Opens the camera app, then CreatePostActivity if a photo was taken
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
@@ -59,6 +63,7 @@ fun App(frankieViewModel: FrankieViewModel) {
         }
     }
 
+    // Clears the user's data and returns to the start screen
     val onLogout: () -> Unit = {
         frankieViewModel.logout()
         val intent = Intent(context, StartActivity::class.java).apply {}
@@ -70,6 +75,7 @@ fun App(frankieViewModel: FrankieViewModel) {
             BottomButtonBar(
                 navController = navController,
                 onPostClick = {
+                    // The camera needs a file to save to before it opens
                     val uri = createTempImageUri(context)
                     tempPhotoUri = uri
                     cameraLauncher.launch(uri)
@@ -93,7 +99,10 @@ fun App(frankieViewModel: FrankieViewModel) {
 }
 
 /**
- * Creates a temporary file in cacheDir and returns its FileProvider content Uri.
+ * Creates a Uri for a new photo file in the app's cache folder.
+ * Uses FileProvider because other apps, like the camera, can't access the app's files directly.
+ * @param context (Context) used to find the cache folder and the app's package name.
+ * @return (Uri) the content Uri the camera should save the photo to.
  */
 fun createTempImageUri(context: Context): Uri {
     val imageDir = File(context.cacheDir, "images").apply { mkdirs() }
@@ -110,6 +119,7 @@ fun createTempImageUri(context: Context): Uri {
  * Every screen the NavHost can show, by route.
  * @param navController (NavController) passed to each screen so it can navigate.
  * @param viewModel (FrankieViewModel) the app's shared ViewModel.
+ * @param onLogout (() -> Unit) called when Log out is tapped on the profile screen.
  * @return (Unit) nothing; adds the destinations to the graph.
  */
 fun NavGraphBuilder.navigationGraph(

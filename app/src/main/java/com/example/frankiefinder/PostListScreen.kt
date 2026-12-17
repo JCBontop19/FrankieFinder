@@ -40,9 +40,9 @@ import androidx.navigation.NavController
 /**
  * Displays the timeline: a filter bar, then a scrolling list of Frankie posts.
  * The filter bar flips the sort order and limits the list to one location.
- * Tapping a post tells the ViewModel which post was picked, then navigates to the detail screen.
- * @param navController (NavController) used to open the detail screen.
+ * Tapping a post tells the ViewModel which post was picked, then calls onPostClick.
  * @param viewModel (FrankieViewModel) the app's shared ViewModel.
+ * @param onPostClick (() -> Unit) called after a post is picked, to open the detail screen.
  * @param modifier (Modifier) layout modifier passed in from the parent.
  * @return (Unit) nothing; draws the timeline UI.
  */

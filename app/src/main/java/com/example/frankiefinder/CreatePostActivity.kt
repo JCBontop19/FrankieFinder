@@ -27,6 +27,7 @@ class CreatePostActivity : ComponentActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Get the username and photo sent from the main screen
         intent.getStringExtra("username")?.let { viewModel.onUserChange(it) }
         intent.getStringExtra("photoUri")?.let { uriString ->
             viewModel.onPhotoChange(Uri.parse(uriString))

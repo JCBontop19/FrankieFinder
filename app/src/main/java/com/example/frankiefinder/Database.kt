@@ -15,6 +15,7 @@ private const val MINUTE = 60 * 1000L
 private const val HOUR = 60 * MINUTE
 private const val DAY = 24 * HOUR
 
+/** Sample posts in the same format as getPosts.php, for testing without the server. */
 private const val SAMPLE_JSON =
     """
     [{"postID":"1","username":"JDavis","photo":"08b0d3781611b7a529a8fd69a01d7709.jpg","caption":"Frankie napping by the fountain","location":"The DUC","timestamp":"2026-11-12 18:26:00"},
@@ -31,9 +32,6 @@ private const val SAMPLE_JSON =
     {"postID":"12","username":"KRyan2","photo":"08b0d3781611b7a529a8fd69a01d7709.jpg","caption":"FrankieInDL223","location":"Dooling","timestamp":"2026-11-30 14:29:15"},
     {"postID":"13","username":"RayJacob","photo":"08b0d3781611b7a529a8fd69a01d7709.jpg","caption":"FrankieInDL223AGAIN","location":"Dooling","timestamp":"2026-11-30 14:35:15"}]
     """
-private val timestampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-    timeZone = TimeZone.getTimeZone("America/New_York")
-}
 
 /**
  * The post returned when a requested post doesn't exist.
@@ -43,12 +41,18 @@ private val timestampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
 val EMPTY_POST = Post(-1, "", "", "", "", 0L)
 
 /**
- * The data source for Frankie posts, currently hardcoded, accessed by only the ViewModels
+ * The data source for Frankie posts, loaded from the Frankie server.
+ * Accessed by only the ViewModel.
  */
 class Database {
 
+    /** The last posts loaded, kept so a failed request doesn't clear the timeline. */
     private var posts: List<Post> = emptyList()
 
+    /**
+     * Gets every post from the server.
+     * @return (List<Post>) the posts from the server, or the last loaded posts if it fails.
+     */
     suspend fun loadPosts(): List<Post> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/getPosts.php")
@@ -72,7 +76,17 @@ class Database {
         }
     }
 
+    /**
+     * Turns the server's JSON into a list of posts.
+     * @param json (String) a JSON array of posts.
+     * @return (List<Post>) the posts, in the same order as the JSON.
+     */
     fun parsePosts(json: String): List<Post> {
+        // Created here instead of shared, because SimpleDateFormat isn't safe to use
+        // from two loads running at the same time
+        val timestampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("America/New_York")
+        }
         val posts = mutableListOf<Post>()
         val array = JSONArray(json)
         print(timestampFormat)
@@ -83,6 +97,7 @@ class Database {
                 Post(
                     obj.getString("postID").toInt(),
                     obj.getString("username"),
+                    // The server only stores the filename, so build the photo's full URL
                     "http://frankie.desales.edu/courses/CS-333/projects26/findFrankie/getPhoto.php?filename="
                             + obj.getString("photo"),
                     obj.getString("caption"),
@@ -94,6 +109,10 @@ class Database {
         return posts
     }
 
+    /**
+     * Loads the sample posts instead of using the server, for testing.
+     * @return (List<Post>) the sample posts.
+     */
     fun loadSampleJSONPosts(): List<Post>{
         posts = parsePosts(SAMPLE_JSON)
         return posts
